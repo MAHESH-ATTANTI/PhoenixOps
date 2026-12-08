@@ -1,0 +1,3 @@
+event_handler_timeout=300
+enable_event_handlers=1
+log_event_handlers=1

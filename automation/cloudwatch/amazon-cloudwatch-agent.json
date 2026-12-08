@@ -1,0 +1,34 @@
+
+{
+    "agent": {
+        "region": "ap-southeast-2",
+        "run_as_user": "root",
+        "debug": false
+    },
+    "logs": {
+        "force_flush_interval": 5,
+        "logs_collected": {
+            "files": {
+                "collect_list": [
+                    {
+                        "file_path": "/var/log/phoenixops/incidents.jsonl",
+                        "log_group_name": "/phoenixops/dev/incidents",
+                        "log_stream_name": "{instance_id}",
+                        "timestamp_format": "%Y-%m-%dT%H:%M:%S.%fZ",
+                        "timezone": "UTC"
+                    },
+                    {
+                        "file_path": "/var/log/nagios4/nagios.log",
+                        "log_group_name": "/phoenixops/dev/nagios",
+                        "log_stream_name": "{instance_id}"
+                    },
+                    {
+                        "file_path": "/var/log/phoenixops/remediation.log",
+                        "log_group_name": "/phoenixops/dev/remediation",
+                        "log_stream_name": "{instance_id}"
+                    }
+                ]
+            }
+        }
+    }
+}

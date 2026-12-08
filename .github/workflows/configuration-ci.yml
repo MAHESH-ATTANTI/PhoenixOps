@@ -1,0 +1,82 @@
+
+name: Configuration CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'puppet/**'
+      - 'nagios/**'
+      - 'scripts/**'
+      - '.github/workflows/configuration-ci.yml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'puppet/**'
+      - 'nagios/**'
+      - 'scripts/**'
+      - '.github/workflows/configuration-ci.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  puppet-validation:
+    name: Puppet Validation
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Install Puppet
+        run: |
+          gem install puppet -v 8.10.0 --no-document
+          puppet --version
+
+      - name: Validate Puppet manifests
+        run: |
+          find puppet -type f -name '*.pp' \
+            -print -exec puppet parser validate {} +
+
+      - name: Validate Puppet EPP templates
+        run: |
+          find puppet -type f -name '*.epp' \
+            -print -exec puppet epp validate {} +
+
+  shell-validation:
+    name: Shell Script Validation
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Bash syntax
+        run: |
+          find nagios scripts -type f -name '*.sh' \
+            -print -exec bash -n {} \; 
+          find nagios scripts -type f -name '*.sh' \
+            -exec bash -c 'for file; do bash -n "$file" || exit 1; done' _ {} +
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Run ShellCheck
+        run: |
+          find nagios scripts -type f -name '*.sh' \
+            -print -exec shellcheck --severity=error {} +

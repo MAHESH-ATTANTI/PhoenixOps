@@ -1,0 +1,131 @@
+name: Deployment Package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Validate and Package PhoenixOps
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      AWS_EC2_METADATA_DISABLED: "true"
+      AWS_DEFAULT_REGION: ap-southeast-2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dashboard-dev.txt
+          python -m pip check
+
+      - name: Run automated tests
+        run: |
+          python -m pytest tests/ -q
+
+      - name: Validate JSON configuration
+        run: |
+          python -m json.tool automation/config/remediation.json > /dev/null
+          python -m json.tool automation/chaos/config/chaos.json > /dev/null
+          python -m json.tool docs/test-results/phase-13/experiment-results.json > /dev/null
+
+      - name: Validate deployment scripts
+        run: |
+          bash -n nagios/event_handlers/remediate-python.sh
+          bash -n scripts/dashboard/configure-permissions.sh
+
+      - name: Create remediation deployment archive
+        run: |
+          set -euo pipefail
+
+          mkdir -p dist
+
+          tar -czf dist/phoenixops-deployment.tar.gz \
+            --exclude=__pycache__ \
+            --exclude=.pytest_cache \
+            --exclude='*.pyc' \
+            automation \
+            tests/unit \
+            requirements.txt \
+            nagios/event_handlers/remediate-python.sh
+
+      - name: Create dashboard deployment archive
+        run: |
+          set -euo pipefail
+
+          tar -czf dist/phoenixops-dashboard.tar.gz \
+            --exclude=__pycache__ \
+            --exclude=.pytest_cache \
+            --exclude='*.pyc' \
+            dashboard \
+            tests/dashboard \
+            requirements-dashboard.txt \
+            requirements-dashboard-dev.txt \
+            scripts/dashboard \
+            docs/test-results/phase-13/experiment-results.json
+
+      - name: Verify remediation archive
+        run: |
+          set -euo pipefail
+
+          tar -tzf dist/phoenixops-deployment.tar.gz \
+            > dist/archive-contents.txt
+
+          grep -Fx "automation/remediation/cli.py" dist/archive-contents.txt
+          grep -Fx "automation/config/remediation.json" dist/archive-contents.txt
+          grep -Fx "nagios/event_handlers/remediate-python.sh" dist/archive-contents.txt
+
+      - name: Verify dashboard archive
+        run: |
+          set -euo pipefail
+
+          tar -tzf dist/phoenixops-dashboard.tar.gz \
+            > dist/dashboard-archive-contents.txt
+
+          grep -Fx "dashboard/main.py" dist/dashboard-archive-contents.txt
+          grep -Fx "dashboard/static/index.html" dist/dashboard-archive-contents.txt
+          grep -Fx "requirements-dashboard.txt" dist/dashboard-archive-contents.txt
+          grep -Fx "scripts/dashboard/phoenixops-dashboard.service" dist/dashboard-archive-contents.txt
+          grep -Fx "scripts/dashboard/configure-permissions.sh" dist/dashboard-archive-contents.txt
+          grep -Fx "docs/test-results/phase-13/experiment-results.json" dist/dashboard-archive-contents.txt
+
+      - name: Generate checksums and release metadata
+        run: |
+          set -euo pipefail
+
+          cd dist
+
+          sha256sum \
+            phoenixops-deployment.tar.gz \
+            phoenixops-dashboard.tar.gz \
+            > SHA256SUMS
+
+          sha256sum -c SHA256SUMS
+
+          printf 'Commit: %s\nRun ID: %s\nCreated UTC: %s\n' \
+            "$GITHUB_SHA" \
+            "$GITHUB_RUN_ID" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            > release-info.txt
+
+      - name: Upload deployment artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: phoenixops-deployment-${{ github.sha }}
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>PhoenixOps | Operations Center</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js" defer></script>
+    <script src="/static/analytics.js" defer></script>
+</head>
+
+<body>
+
+<!-- Local SVG icon library -->
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="0" height="0" aria-hidden="true">
+
+    <symbol id="icon-server" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="7" rx="2"/>
+        <rect x="3" y="14" width="18" height="7" rx="2"/>
+        <path d="M7 6.5h.01M7 17.5h.01M12 7h5M12 18h5"/>
+    </symbol>
+
+    <symbol id="icon-activity" viewBox="0 0 24 24">
+        <path d="M2 12h5l3-8 4 16 3-8h5"/>
+    </symbol>
+
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+        <path d="m9 12 2 2 4-4"/>
+    </symbol>
+
+    <symbol id="icon-timer" viewBox="0 0 24 24">
+        <circle cx="12" cy="13" r="8"/>
+        <path d="M12 9v5l3 2M9 2h6M12 2v3"/>
+    </symbol>
+
+    <symbol id="icon-chart" viewBox="0 0 24 24">
+        <path d="M3 3v18h18M7 16l5-5 4 3 5-8"/>
+    </symbol>
+
+    <symbol id="icon-terminal" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="3"/>
+        <path d="m6 9 4 3-4 3M13 15h5"/>
+    </symbol>
+
+    <symbol id="icon-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+    </symbol>
+
+    <symbol id="icon-network" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="6" rx="1"/>
+        <rect x="2" y="16" width="6" height="6" rx="1"/>
+        <rect x="16" y="16" width="6" height="6" rx="1"/>
+        <path d="M12 8v4H5v4M12 12h7v4"/>
+    </symbol>
+
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+        <path d="m12 3 10 18H2L12 3z"/>
+        <path d="M12 9v5M12 17h.01"/>
+    </symbol>
+
+    <symbol id="icon-flask" viewBox="0 0 24 24">
+        <path d="M9 3h6M10 3v7L4 20h16l-6-10V3M7 15h10"/>
+    </symbol>
+
+</svg>
+
+<header class="header">
+    <div>
+        <h1>PHOENIX<span>OPS</span></h1>
+        <p>Self-Healing Infrastructure Operations Center</p>
+    </div>
+
+    <div class="header-status">
+        <span id="api-status" class="badge unknown">
+            Connecting
+        </span>
+        <small id="last-updated">Not refreshed</small>
+    </div>
+</header>
+
+<div class="dashboard-shell">
+
+    <aside class="sidebar">
+        <nav class="sidebar-inner"
+             aria-label="Dashboard navigation">
+
+            <p class="sidebar-label">WORKSPACE</p>
+
+            <a href="#overview">
+                <svg><use href="#icon-grid"/></svg>
+                Overview
+            </a>
+
+            <a href="#architecture">
+                <svg><use href="#icon-network"/></svg>
+                Architecture
+            </a>
+
+            <a href="#infrastructure">
+                <svg><use href="#icon-server"/></svg>
+                Infrastructure
+            </a>
+
+            <a href="#pipeline">
+                <svg><use href="#icon-terminal"/></svg>
+                Remediation
+            </a>
+
+            <a href="#incidents">
+                <svg><use href="#icon-alert"/></svg>
+                Incidents
+            </a>
+
+            <a href="#analytics">
+                <svg><use href="#icon-chart"/></svg>
+                Analytics
+            </a>
+
+            <a href="#experiments">
+                <svg><use href="#icon-flask"/></svg>
+                Chaos Tests
+            </a>
+
+            <div class="environment-panel">
+                <small>ENVIRONMENT</small>
+                <p><strong>Development</strong></p>
+                <small>AWS Sydney</small>
+                <p><small>ap-southeast-2</small></p>
+            </div>
+
+        </nav>
+    </aside>
+
+    <main class="container">
+
+        <section id="overview" class="section-heading">
+            <div>
+                <h2>Operations Overview</h2>
+                <p>Infrastructure health, reliability and recovery</p>
+            </div>
+
+            <button id="refresh-button">
+                Refresh Data
+            </button>
+        </section>
+
+        <section class="metrics-grid">
+
+            <article class="card metric">
+                <div class="metric-icon">
+                    <svg><use href="#icon-server"/></svg>
+                </div>
+                <p>Managed Nodes</p>
+                <h2 id="total-hosts">--</h2>
+                <small>Configured infrastructure</small>
+            </article>
+
+            <article class="card metric">
+                <div class="metric-icon">
+                    <svg><use href="#icon-activity"/></svg>
+                </div>
+                <p>Healthy Nodes</p>
+                <h2 id="healthy-hosts">--</h2>
+                <small>Live infrastructure health</small>
+            </article>
+
+            <article class="card metric">
+                <div class="metric-icon">
+                    <svg><use href="#icon-shield"/></svg>
+                </div>
+                <p>Recovery Success Rate</p>
+                <h2 id="success-rate">--</h2>
+                <small>Verified experiments</small>
+            </article>
+
+            <article class="card metric">
+                <div class="metric-icon">
+                    <svg><use href="#icon-timer"/></svg>
+                </div>
+                <p>Mean Detection Time</p>
+                <h2 id="mttd">--</h2>
+                <small>Fault to detection</small>
+            </article>
+
+            <article class="card metric">
+                <div class="metric-icon">
+                    <svg><use href="#icon-chart"/></svg>
+                </div>
+                <p>Mean Recovery Time</p>
+                <h2 id="mttr">--</h2>
+                <small>Fault to verified recovery</small>
+            </article>
+
+            <article class="card metric">
+                <div class="metric-icon">
+                    <svg><use href="#icon-terminal"/></svg>
+                </div>
+                <p>Mean Remediation Time</p>
+                <h2 id="remediation-time">--</h2>
+                <small>Remediation execution</small>
+            </article>
+
+        </section>
+
+        <section id="architecture" class="card section">
+
+            <h2>Infrastructure Architecture</h2>
+
+            <p class="architecture-caption">
+                Select a component to explore its responsibility.
+                Architecture inventory is not live service health.
+            </p>
+
+            <div class="architecture-grid">
+
+                <details class="arch-component">
+                    <summary>GitHub Actions</summary>
+                    <p>
+                        Automated Python, Terraform and
+                        configuration validation, with
+                        controlled deployment packaging.
+                    </p>
+                </details>
+
+                <details class="arch-component">
+                    <summary>Terraform</summary>
+                    <p>
+                        Provisions EC2, networking, IAM,
+                        SSM documents and observability resources.
+                    </p>
+                </details>
+
+                <details class="arch-component">
+                    <summary>Amazon S3</summary>
+                    <p>
+                        Stores remote Terraform state.
+                    </p>
+                </details>
+
+            </div>
+
+            <div class="architecture-arrow">↓</div>
+
+            <div class="architecture-cloud">
+
+                <div class="architecture-title">
+                    AWS Cloud | ap-southeast-2
+                </div>
+
+                <div class="architecture-vpc">
+
+                    <div class="architecture-label">
+                        VPC: 10.0.0.0/16 |
+                        Subnet: 10.0.1.0/24
+                    </div>
+
+                    <div class="topology">
+
+                        <div id="control-node" class="node">
+                            Loading control server...
+                        </div>
+
+                        <div class="architecture-grid">
+
+                            <details class="arch-component">
+                                <summary>Nagios</summary>
+                                <p>
+                                    Monitors web availability
+                                    and content integrity.
+                                </p>
+                            </details>
+
+                            <details class="arch-component">
+                                <summary>Python Engine</summary>
+                                <p>
+                                    Evaluates policies, controls
+                                    retries and dispatches remediation.
+                                </p>
+                            </details>
+
+                            <details class="arch-component">
+                                <summary>Puppet Server</summary>
+                                <p>
+                                    Defines and compiles the
+                                    desired-state catalogs.
+                                </p>
+                            </details>
+
+                            <details class="arch-component">
+                                <summary>PuppetDB</summary>
+                                <p>
+                                    Stores Puppet data and
+                                    supports monitoring discovery.
+                                </p>
+                            </details>
+
+                            <details class="arch-component">
+                                <summary>PostgreSQL</summary>
+                                <p>
+                                    Provides persistent database
+                                    storage for PuppetDB.
+                                </p>
+                            </details>
+
+                            <details class="arch-component">
+                                <summary>FastAPI</summary>
+                                <p>
+                                    Provides read-only infrastructure
+                                    and recovery observability.
+                                </p>
+                            </details>
+
+                            <details class="arch-component">
+                                <summary>Apache</summary>
+                                <p>
+                                    Serves the Nagios web interface.
+                                </p>
+                            </details>
+
+                            <details class="arch-component">
+                                <summary>CloudWatch Agent</summary>
+                                <p>
+                                    Ships operational logs
+                                    to CloudWatch.
+                                </p>
+                            </details>
+
+                        </div>
+
+                        <div class="architecture-arrow">↕</div>
+
+                        <p class="architecture-caption">
+                            HTTP monitoring · Puppet catalogs ·
+                            SSM remediation
+                        </p>
+
+                        <div class="connector"></div>
+
+                        <div class="web-nodes">
+
+                            <div id="web-node-1" class="node">
+                                Loading Web Server 1...
+                            </div>
+
+                            <div id="web-node-2" class="node">
+                                Loading Web Server 2...
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <h3>AWS Managed Services</h3>
+
+                <div class="architecture-grid">
+
+                    <details class="arch-component">
+                        <summary>AWS Systems Manager</summary>
+                        <p>
+                            Executes approved Puppet remediation
+                            commands on affected instances.
+                        </p>
+                    </details>
+
+                    <details class="arch-component">
+                        <summary>CloudWatch</summary>
+                        <p>
+                            Centralized logs, custom recovery
+                            metrics and operational alarms.
+                        </p>
+                    </details>
+
+                    <details class="arch-component">
+                        <summary>Amazon SNS</summary>
+                        <p>
+                            Delivers escalation and alarm
+                            notifications.
+                        </p>
+                    </details>
+
+                    <details class="arch-component">
+                        <summary>IAM</summary>
+                        <p>
+                            Controls permissions for discovery,
+                            remediation and observability.
+                        </p>
+                    </details>
+
+                    <details class="arch-component">
+                        <summary>AWS Budgets</summary>
+                        <p>
+                            Monitors project spending
+                            against the configured budget.
+                        </p>
+                    </details>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section id="infrastructure" class="card section">
+
+            <h2>Managed Infrastructure</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hostname</th>
+                            <th>Role</th>
+                            <th>Private IP</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="hosts-table">
+                        <tr>
+                            <td colspan="4">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section class="two-columns">
+
+            <article id="analytics" class="card section">
+
+                <h2>Recovery Performance</h2>
+
+                <div id="recovery-chart" class="empty">
+                    Experiment data integration pending.
+                </div>
+
+            </article>
+
+            <article id="pipeline" class="card section">
+
+                <h2>Automated Remediation Pipeline</h2>
+
+                <div class="pipeline">
+                    <div>Nagios — Failure Detection</div>
+                    <span>↓</span>
+                    <div>Python — Policy Evaluation</div>
+                    <span>↓</span>
+                    <div>AWS SSM — Command Execution</div>
+                    <span>↓</span>
+                    <div>Puppet — State Restoration</div>
+                    <span>↓</span>
+                    <div>HTTP — Recovery Verification</div>
+                </div>
+
+            </article>
+
+        </section>
+
+        <section id="incidents" class="card section">
+
+            <h2>Recent Incidents</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp (UTC)</th>
+                            <th>Hostname</th>
+                            <th>Service</th>
+                            <th>Event</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="incidents-table">
+                        <tr>
+                            <td colspan="5">
+                                Incident integration pending.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section id="experiments" class="card section">
+
+            <h2>Chaos Engineering Results</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Detection</th>
+                            <th>Recovery</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="experiments-table">
+                        <tr>
+                            <td colspan="4">
+                                Experiment integration pending.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<footer>
+    PhoenixOps | Automated Infrastructure Recovery
+    <br>
+    Read-only Infrastructure Operations Center
+</footer>
+
+</body>
+</html>

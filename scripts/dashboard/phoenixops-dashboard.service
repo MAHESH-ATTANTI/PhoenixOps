@@ -1,0 +1,38 @@
+[Unit]
+Description=PhoenixOps Infrastructure Dashboard
+After=network.target nagios4.service
+
+[Service]
+Type=simple
+User=phoenixops-dashboard
+Group=phoenixops-dashboard
+
+WorkingDirectory=/opt/phoenixops/dashboard-app
+
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=AWS_EC2_METADATA_DISABLED=true
+
+ExecStart=/opt/phoenixops/dashboard-app/.venv/bin/python -m uvicorn dashboard.main:app --host 127.0.0.1 --port 8000 --workers 1
+
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

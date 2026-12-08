@@ -1,0 +1,4 @@
+[database]
+subname = //127.0.0.1:5432/puppetdb
+username = puppetdb
+password = REPLACE_WITH_SECURE_PASSWORD

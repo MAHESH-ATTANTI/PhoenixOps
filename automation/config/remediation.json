@@ -1,0 +1,52 @@
+{
+    "project": "PhoenixOps",
+    "environment": "dev",
+    "aws": {
+        "region": "ap-southeast-2",
+        "ssm_document": "PhoenixOps-PuppetRemediation",
+        "command_timeout": 60,
+        "execution_timeout": 240,
+        "poll_interval": 5
+    },
+    "discovery": {
+        "required_tags": {
+            "Project": "PhoenixOps",
+            "Environment": "dev",
+            "Role": "web"
+        },
+        "allowed_hosts": [
+            "phoenixops-web-1",
+            "phoenixops-web-2"
+        ]
+    },
+    "remediation": {
+        "enabled": true,
+        "trigger_state": "CRITICAL",
+        "trigger_state_type": "HARD",
+        "cooldown_seconds": 600,
+        "max_attempts": 3,
+        "initial_backoff_seconds": 5,
+        "backoff_multiplier": 2,
+        "max_backoff_seconds": 30
+    },
+    "verification": {
+        "port": 80,
+        "path": "/",
+        "expected_status": 200,
+        "expected_content": "PhoenixOps",
+        "timeout_seconds": 5,
+        "max_attempts": 3,
+        "retry_interval_seconds": 5
+    },
+    "paths": {
+        "log_directory": "/var/log/phoenixops",
+        "incident_log": "/var/log/phoenixops/incidents.jsonl",
+        "state_directory": "/var/lib/phoenixops",
+        "lock_directory": "/var/lib/phoenixops/locks"
+    },
+    "escalation": {
+        "enabled": true,
+        "sns_enabled": true,
+        "sns_topic_arn": "arn:aws:sns:ap-southeast-2:886472606636:phoenixops-dev-alerts"
+    }
+}

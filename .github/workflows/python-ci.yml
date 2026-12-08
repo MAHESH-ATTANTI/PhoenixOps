@@ -1,0 +1,90 @@
+name: Python CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "automation/**"
+      - "dashboard/**"
+      - "tests/**"
+      - "requirements*.txt"
+      - "docs/test-results/phase-13/experiment-results.json"
+      - ".github/workflows/python-ci.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "automation/**"
+      - "dashboard/**"
+      - "tests/**"
+      - "requirements*.txt"
+      - "docs/test-results/phase-13/experiment-results.json"
+      - ".github/workflows/python-ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Python ${{ matrix.python-version }} Unit Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version:
+          - "3.10"
+          - "3.12"
+
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      AWS_EC2_METADATA_DISABLED: "true"
+      AWS_DEFAULT_REGION: ap-southeast-2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dashboard-dev.txt
+          python -m pip check
+
+      - name: Validate JSON configuration
+        run: |
+          python -m json.tool automation/config/remediation.json > /dev/null
+          python -m json.tool automation/chaos/config/chaos.json > /dev/null
+          python -m json.tool docs/test-results/phase-13/experiment-results.json > /dev/null
+
+      - name: Run automated tests
+        run: |
+          python -m pytest tests/ -v \
+            --junitxml=pytest-results.xml
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-results-${{ matrix.python-version }}
+          path: pytest-results.xml
+          retention-days: 7

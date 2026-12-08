@@ -1,0 +1,42 @@
+{
+    "project": "PhoenixOps",
+    "environment": "dev",
+    "region": "ap-southeast-2",
+    "safety": {
+        "allowed_hosts": [
+            "phoenixops-web-1",
+            "phoenixops-web-2"
+        ],
+        "primary_target": "phoenixops-web-1",
+        "reference_host": "phoenixops-web-2",
+        "require_confirmation": true,
+        "maximum_concurrent_faults": 1
+    },
+    "hosts": {
+        "phoenixops-web-1": {
+            "private_ip": "10.0.1.217"
+        },
+        "phoenixops-web-2": {
+            "private_ip": "10.0.1.245"
+        }
+    },
+    "testing": {
+        "poll_interval_seconds": 5,
+        "recovery_timeout_seconds": 480,
+        "cooldown_seconds": 600,
+        "http_timeout_seconds": 3,
+        "expected_http_status": 200,
+        "expected_content": "PhoenixOps"
+    },
+    "paths": {
+        "managed_web_file": "/var/www/html/index.nginx-debian.html",
+        "incident_log": "/var/log/phoenixops/incidents.jsonl",
+        "results_directory": "docs/test-results/phase-13"
+    },
+    "scenarios": [
+        "nginx_stop",
+        "nginx_package_removal",
+        "website_file_deletion",
+        "website_content_drift"
+    ]
+}

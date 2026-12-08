@@ -1,0 +1,75 @@
+
+# ==========================================
+# PhoenixOps - Git Ignore Configuration
+# ==========================================
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Allow example variable files
+!terraform.tfvars.example
+
+# AWS credentials and secrets
+.aws/
+.env
+.env.*
+!.env.example
+credentials
+secrets/
+*.pem
+*.key
+*.ppk
+
+# Puppet certificates
+ssl/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Local dependency snapshot
+requirements-local.txt
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+# Puppet-generated Nagios runtime configurations
+/nagios/configs/discovered/
+# PuppetDB credentials and sensitive runtime files
+/puppet/config/puppetdb/database.ini
+/puppet/config/puppetdb/ssl/
+/puppet/config/puppetserver/ssl/
+*.pem
+*.key
+htdigest.users
